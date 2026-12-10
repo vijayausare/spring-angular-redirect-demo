@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Main App</title>
+</head>
+<body>
+  <h2>Main App</h2>
+
+  <button onclick="openDashboardApp('valid-main-app-token')">
+    Open Dashboard (Authenticated User)
+  </button>
+
+  <button onclick="openDashboardApp('invalid-token')">
+    Open Dashboard (Unauthenticated User)
+  </button>
+
+  <p id="error" style="color: red;"></p>
+
+  <script>
+    async function openDashboardApp(token) {
+      const errorEl = document.getElementById('error');
+      errorEl.textContent = '';
+
+      // Open tab immediately to prevent popup blocking
+      const newTab = window.open('', '_blank');
+
+      try {
+        const response = await fetch('http://localhost:8080/api/main-app/launch-dashboard', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          newTab.close(); // Close the blank tab if unauthorized
+          errorEl.textContent = `Blocked (${response.status}): ${data.error}`;
+          return;
+        }
+
+        newTab.location.href = data.redirectUrl;
+      } catch (err) {
+        newTab.close();
+        errorEl.textContent = 'Could not reach Main App backend.';
+      }
+    }
+  </script>
+</body>
+</html>
